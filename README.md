@@ -11,8 +11,10 @@ Anggota: Raynald Ramadhani Fachriansyah, Ferdian Ardra Hafizhan, Ibrahim Ferel, 
 Prasyarat: SWI-Prolog 9 (`swipl --version`).
 
 ```bash
-swipl load.pl                                   # memuat seluruh KB, lalu coba query di bawah
-swipl -q -g run -t halt tests/cek_konsistensi.pl   # pemeriksaan konsistensi data (harus semua PASS)
+swipl load.pl                                      # memuat KB final + aturan, lalu coba query di bawah
+swipl load_contoh.pl                               # memuat juga fakta contoh sementara (skill, peran, pemetaan)
+swipl -q -g run -t halt tests/cek_konsistensi.pl   # konsistensi data kurikulum, prasyarat, transkrip
+swipl -q -g run -t halt tests/uji_aturan.pl        # uji aturan R1-R4 terhadap hitungan manual (semua harus PASS)
 ```
 
 Contoh query:
@@ -22,6 +24,15 @@ Contoh query:
 ?- matakuliah(K, N, SKS, 5, J).                 % mata kuliah semester 5
 ?- lulus(m001, K, Nilai), nilai_level(Nilai, L).
 ?- normalisasi_kode('EF4201', K).
+```
+
+Setelah `swipl load_contoh.pl`:
+
+```prolog
+?- laporan(m001, backend).                      % skill, gap, kesiapan, rekomendasi, dan penolakan
+?- kesiapan(m001, data_ml, S).                  % siap | hampir | belum
+?- rekomendasi(m001, backend, Rek, Ditolak).
+?- alasan_tidak_direkomendasikan(m001, backend, er234402, A).
 ```
 
 ## Struktur repo
@@ -38,15 +49,32 @@ kb/transkrip/m001.pl     transkrip fiktif M-001                      [Ferel]
 kb/skill.pl              skill (kosong, diisi)                       [Farel]
 kb/peran.pl              peran dan kebutuhan skill (kosong, diisi)   [Farel]
 kb/mengajarkan.pl        pemetaan MK ke skill (kosong, diisi)        [Raynald]
-rules/                   aturan R1-R6 (langkah berikutnya)
+rules/rules.pl           aturan R1-R4 (skill, gap, kesiapan, rekomendasi)   [Ferel]; R5-R6 menyusul   [Raynald]
+kb/contoh/               fakta CONTOH sementara untuk menguji aturan (bukan data final)
+load_contoh.pl           memuat KB + fakta contoh
 tests/cek_konsistensi.pl pemeriksaan konsistensi data
+tests/uji_aturan.pl      uji aturan R1-R4
 ```
+
+## Status aturan inferensi
+
+| Aturan | Isi | Status |
+| --- | --- | --- |
+| R1 | Derivasi skill: level dari nilai tertinggi MK pengajar; membedakan dikuasai, belum_lulus, tidak_diketahui | Selesai |
+| R2 | Gap per skill wajib: terpenuhi, kurang, belum_lulus, tidak_diketahui | Selesai |
+| R3 | Kesiapan: siap, hampir (kurang 1-2), belum | Selesai |
+| R4 | Rekomendasi MK: menutup gap, prasyarat lulus, batas SKS; menolak disertai alasan | Selesai |
+| R5 | What-if peran lain | Belum |
+| R6 | Jejak penjelasan | Belum (alasan penolakan sudah terstruktur) |
+
+Fakta skill, peran, dan pemetaan di `kb/contoh/` hanya contoh dari Tabel 8, 9, dan 13 proposal. Saat data final masuk ke
+`kb/skill.pl`, `kb/peran.pl`, dan `kb/mengajarkan.pl`, hapus `kb/contoh/` dan `load_contoh.pl` (atau pindahkan data contoh ke tes).
 
 ## Keputusan desain yang berlaku
 
 - Level skill: A dan AB = 3, B dan BC = 2, C = 1, D = 0, E tidak dihitung. Skala 1 sampai 3, level minimum wajib biasanya 2.
 - Prasyarat: minimal nilai D. Level ajar semua pasangan MK-skill = 3.
-- Kesiapan: Siap (semua skill wajib terpenuhi), Hampir (kurang 1 sampai 2 skill wajib), Belum (lebih dari itu).
+- Kesiapan menghitung skill wajib yang kurang, belum lulus, atau tidak diketahui. Siap (semua skill wajib terpenuhi), Hampir (kurang 1 sampai 2 skill wajib), Belum (lebih dari itu).
 - Batas SKS: Pasal 51 Peraturan Rektor ITS 33/2025; cadangan: satu angka tetap (20).
 - Komputasi Awan: prasyarat Sistem Operasi adalah ASUMSI kelompok (`prasyarat_asumsi/2`), belum dicek.
 - Front-end: data dummy (ditandai) sampai ESCO/O*NET diekstraksi.
