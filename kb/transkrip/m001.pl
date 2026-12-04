@@ -3,6 +3,8 @@
 % Struktur mengikuti transkrip resmi myITS; nilai berupa huruf. EF234102 diulang (E 2024, BC 2025): nilai terakhir dipakai.
 %   Status: data fiktif untuk pengujian.
 
+:- multifile lulus/3, mahasiswa/3, semester_berjalan/2, ips_terakhir/2.
+:- dynamic lulus/3, mahasiswa/3, semester_berjalan/2, ips_terakhir/2.
 :- discontiguous lulus/3.
 
 % mahasiswa(Id, Nama, NRP).
