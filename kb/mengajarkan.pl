@@ -4,4 +4,5 @@
 %   Sumber: Module Handbook Bachelor of Informatics Program ITS. Status: penilaian kelompok (belum divalidasi).
 % Contoh bentuk:
 %   mengajarkan(ef234104, sql, 3).
+:- multifile mengajarkan/3.
 :- dynamic mengajarkan/3.
