@@ -101,5 +101,12 @@ run :-
           profil(t6, 5, 3.14, [ef234607-a|Asli]),
           call_cleanup(( jumlah_kurang(t6, backend, 2), kesiapan(t6, backend, hampir) ), hapus_profil(t6)) )),
 
+    % ---- peran tidak terdaftar tidak boleh dianggap siap ----
+    cek('R3 peran tidak terdaftar: kesiapan gagal (bukan siap)', \+ kesiapan(m001, peran_tidak_ada, _)),
+    cek('R4 peran tidak terdaftar: rekomendasi gagal', \+ rekomendasi(m001, peran_tidak_ada, _, _)),
+    cek('laporan peran tidak terdaftar: tidak error', with_output_to(string(_), laporan(m001, peran_tidak_ada))),
+    cek('laporan peran tidak terdaftar: memuat pesan', ( with_output_to(string(O2), laporan(m001, peran_tidak_ada)), sub_string(O2, _, _, _, "tidak terdaftar") )),
+    cek('R3 peran terdaftar tetap bekerja setelah perbaikan', kesiapan(m001, backend, belum)),
+
     (   gagal(_) -> aggregate_all(count, gagal(_), C), format("~n~w pemeriksaan GAGAL~n", [C]), halt(1)
     ;   format("~nSemua pemeriksaan lulus~n") ).
