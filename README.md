@@ -80,6 +80,18 @@ Fakta skill, peran, dan pemetaan di `kb/contoh/` hanya contoh dari Tabel 8, 9, d
 - Front-end: data dummy (ditandai) sampai ESCO/O*NET diekstraksi.
 - "Belum lulus" (MK diketahui tidak ada di transkrip) berbeda dari "data belum tersedia" (tidak ada informasi).
 
+## Batasan yang diketahui
+
+Hal berikut sengaja belum ditangani dan perlu disebut saat membahas hasil:
+
+- Semester penawaran (ganjil atau genap) tidak dicek di R4. Rekomendasi hanya memeriksa prasyarat, skill yang ditutup, dan batas SKS.
+- Skill dengan status `tidak_diketahui` (belum ada MK pengajar di KB) dihitung sebagai belum terpenuhi di R3, tetapi tidak ada MK yang dapat menutupnya. Setelah pemetaan lengkap, kasus ini seharusnya hilang.
+- MK yang pernah lulus, termasuk dengan nilai D, tidak direkomendasikan untuk diulang, walaupun skill-nya masih berstatus `kurang`.
+- Pemilihan MK bersifat greedy (paling banyak menutup gap, lalu SKS kecil, lalu kode), bukan optimasi penuh atas batas SKS.
+- MK semester berjalan belum direpresentasikan; sistem hanya mengenal MK yang sudah lulus.
+- Kolom `jenis` (wajib atau pilihan) di `kb/matakuliah.pl` masih `belum_dicek`. IPS M-001 memakai IP Tahap Sarjana 3,14 sebagai pendekatan.
+- Peran yang tidak terdaftar: `kesiapan/3` dan `rekomendasi/4` gagal, dan `laporan/2` mencetak pesan, bukan menyatakan siap.
+
 ## Sumber data
 
 Setiap berkas memuat komentar sumber dan status fakta: `kutipan`, `penilaian_kelompok`, `asumsi`, `dummy`, atau `belum_dicek`.
