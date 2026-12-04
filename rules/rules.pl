@@ -55,6 +55,10 @@ daftar_gap(M, Peran, Daftar) :-
 % ============================================================
 % R3. Kesiapan peran
 % ============================================================
+% Peran yang tidak terdaftar tidak boleh dianggap siap: tanpa kebutuhan skill, jumlah kurang = 0.
+% kesiapan/3, rekomendasi/4, dan laporan/2 hanya berlaku untuk peran yang ada di KB.
+peran_terdaftar(Peran) :- peran(Peran, _), !.
+
 % Skill wajib yang kurang, belum lulus, atau tidak diketahui dihitung sebagai belum terpenuhi.
 skill_belum_terpenuhi(M, Peran, Daftar) :-
     findall(S-H, ( gap(M, Peran, S, _, H), H \= terpenuhi(_, _) ), Daftar).
@@ -65,6 +69,7 @@ jumlah_kurang(M, Peran, N) :-
 
 % kesiapan(+Mhs, +Peran, -Status)   Status = siap | hampir | belum
 kesiapan(M, Peran, Status) :-
+    peran_terdaftar(Peran),
     jumlah_kurang(M, Peran, N),
     status_dari_jumlah(N, Status).
 
@@ -115,6 +120,7 @@ batas_sks(_, Batas) :-
 %   Ditolak = [ditolak(MK, [Alasan, ...]), ...]
 %   Alasan  = prasyarat_belum_lulus([MK, ...]) | melebihi_batas_sks(TotalJikaDiambil, Batas)
 rekomendasi(M, Peran, Rek, Ditolak) :-
+    peran_terdaftar(Peran),
     batas_sks(M, Batas),
     findall(MK-Sk, kandidat(M, Peran, MK, Sk), Kandidat),
     findall(t(NegN, SKS, MK, Sk),
@@ -158,6 +164,10 @@ alasan_tidak_direkomendasikan(M, Peran, MK, Alasan) :-
 % ============================================================
 % Laporan teks sederhana (untuk uji cepat; jejak penjelasan lengkap = R6)
 % ============================================================
+laporan(_, Peran) :-
+    \+ peran_terdaftar(Peran),
+    !,
+    format("Peran ~w tidak terdaftar di knowledge base.~n", [Peran]).
 laporan(M, Peran) :-
     peran(Peran, NamaPeran),
     format("Mahasiswa ~w, target ~w~n", [M, NamaPeran]),
