@@ -5,5 +5,5 @@
 % Contoh bentuk:
 %   peran(backend, 'Backend Developer').
 %   membutuhkan(backend, sql, 2, wajib).
-:- dynamic peran/2.
-:- dynamic membutuhkan/4.
+:- multifile peran/2, membutuhkan/4.
+:- dynamic peran/2, membutuhkan/4.
