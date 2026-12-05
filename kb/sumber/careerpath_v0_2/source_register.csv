@@ -1,0 +1,12 @@
+﻿source_id,source_name,source_url,basis,availability,next_action
+S282,Kepmenaker 282/2016 - Pemrograman,https://jdih.kemnaker.go.id/peraturan/detail/1381/keputusan-menaker-nomor-282-tahun-2016,"Tabel 9; catatan Farel, 22 November 2026",Ada di laporan; salinan resmi perlu dicocokkan,Verifikasi khusus unit 033 dan cakupan API/logging
+S321,Kepmenaker 321/2016 - Jaringan Komputer,https://jdih.kemnaker.go.id/peraturan/detail/1464/keputusan-menaker-nomor-321-tahun-2016,"Tabel 9; catatan Farel, 22 November 2026",Ada di laporan; belum diverifikasi ulang,Cek cakupan monitoring pada skill gabungan
+S299,Kepmenaker 299/2020 - Data Science,https://jdih.kemnaker.go.id/peraturan/detail/1979/keputusan-menaker-nomor-299-tahun-2020,"Tabel 9; catatan Farel, 22 November 2026",Ada di laporan; belum diverifikasi ulang,Cek unit deployment dan pemeliharaan model
+S268,Kepmenaker 268/2020 - Data Management,https://jdih.kemnaker.go.id/peraturan/detail/1975/keputusan-menteri-ketenagakerjaan-nomor-268-tahun-2020,"Tabel 9; catatan Farel, 22 November 2026",Ada di laporan; belum diverifikasi ulang,Cocokkan lampiran resmi
+BSSN,Peraturan BSSN 14/2024,https://peraturan.bpk.go.id/Details/312100/peraturan-bssn-no-14-tahun-2024,"Tabel 9; catatan Farel, 22 November 2026",Ada di laporan; belum diverifikasi ulang,Validasi relevansi keamanan aplikasi
+ESCO,ESCO v1.2.1 (English CSV),https://esco.ec.europa.eu/en/use-esco/download,"ESCO v1.2.1, English CSV; occupation, skill, occupationSkillRelations",Tersedia; relasi diekstraksi dari ZIP yang diunggah,Validasi adaptasi kategori dan pemetaan ke MK bersama kelompok
+ONET,O*NET Database,https://www.onetcenter.org/database.html,Planning Proposal,Pembanding opsional; belum diekstraksi,"Skills, Technology Skills, Task Statements untuk occupation relevan jika diperlukan"
+PROPOSAL,Proposal Tabel 9,https://docs.google.com/document/d/1uhmMc4BZ2Qe4tSJxzyrAICyeitDUUKwUqfzP5QoOpZ0/edit?tab=t.ocvap7iaxtxb,Draf kategori dan unit,Tersedia,Dasar pemetaan; kategori bukan kutipan standar
+PLAN,Planning Model & Build,https://docs.google.com/document/d/1uhmMc4BZ2Qe4tSJxzyrAICyeitDUUKwUqfzP5QoOpZ0/edit?tab=t.15ak9tvmhuci,Level minimum 2 pada umumnya; Frontend dummy,Tersedia,Konfirmasi adaptasi ESCO menggantikan dummy dan ID baru
+REPO,Fixture Prolog,https://github.com/ibrahimferel/careerpath-kbe/blob/main/kb/contoh/contoh_sementara.pl,10 skill ID existing,Tersedia,Jangan campur fixture dengan fakta final
+VALIDASI,Dosen/alumni IF ITS,,Rencana validasi kelompok,Belum ada,"Validasi level, cakupan kompetensi dan pemetaan MK"
