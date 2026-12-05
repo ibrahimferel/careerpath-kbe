@@ -10,5 +10,5 @@
 :- consult('kb/peran').
 :- consult('kb/mengajarkan').
 :- consult('kb/transkrip/m001').
-% Aturan inferensi (R1-R4 selesai; R5-R6 menyusul).
+% Aturan inferensi R1-R6.
 :- consult('rules/rules').

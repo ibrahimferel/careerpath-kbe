@@ -15,6 +15,7 @@ swipl load.pl                                      # memuat KB final + aturan, l
 swipl load_contoh.pl                               # memuat juga fakta contoh sementara (skill, peran, pemetaan)
 swipl -q -g run -t halt tests/cek_konsistensi.pl   # konsistensi data kurikulum, prasyarat, transkrip
 swipl -q -g run -t halt tests/uji_aturan.pl        # uji aturan R1-R4 terhadap hitungan manual (semua harus PASS)
+swipl -q -g run -t halt tests/uji_r5_r6.pl         # uji aturan R5 (what-if) dan R6 (jejak penjelasan)
 ```
 
 Contoh query:
@@ -33,7 +34,23 @@ Setelah `swipl load_contoh.pl`:
 ?- kesiapan(m001, data_ml, S).                  % siap | hampir | belum
 ?- rekomendasi(m001, backend, Rek, Ditolak).
 ?- alasan_tidak_direkomendasikan(m001, backend, er234402, A).
+
+% R5: what-if peran lain (CQ5)
+?- laporan_perbandingan(m001).                  % semua peran, dari yang paling cocok
+?- peran_paling_cocok(m001, P, Ringkasan).
+?- laporan_whatif(m001, backend, data_ml).      % ganti target peran lalu hitung ulang
+?- whatif(m001, backend, data_ml, Hasil).
+
+% R6: jejak penjelasan
+?- laporan_penjelasan(m001, backend).           % semua kesimpulan R1-R4 sebagai kalimat
+?- jelaskan_kesiapan(m001, backend, P), cetak_penjelasan(P).   % pohon aturan dan fakta
+?- jelaskan_rekomendasi(m001, backend, er234402, P), cetak_penjelasan(P).   % CQ6
+?- kalimat_rekomendasi(m001, backend, ef234607, Teks).
 ```
+
+Bentuk keluaran terstruktur R6 untuk web atau query CQ: `penjelasan(Kesimpulan, Aturan, Premis)`, dengan premis
+`fakta(F)` (fakta KB yang dipakai), `tidak_ada(F)` (negasi sebagai kegagalan), `hasil(H)` (hitungan antara), dan
+`sub(Penjelasan)` (penjelasan aturan sebelumnya). Versi kalimat: `kalimat_skill/3`, `kalimat_kesiapan/3`, `kalimat_rekomendasi/4`.
 
 ## Struktur repo
 
@@ -49,11 +66,12 @@ kb/transkrip/m001.pl     transkrip fiktif M-001                      [Ferel]
 kb/skill.pl              skill (kosong, diisi)                       [Farel]
 kb/peran.pl              peran dan kebutuhan skill (kosong, diisi)   [Farel]
 kb/mengajarkan.pl        pemetaan MK ke skill (kosong, diisi)        [Raynald]
-rules/rules.pl           aturan R1-R4 (skill, gap, kesiapan, rekomendasi)   [Ferel]; R5-R6 menyusul   [Raynald]
+rules/rules.pl           aturan R1-R4 (skill, gap, kesiapan, rekomendasi) [Ferel]; R5 (what-if) dan R6 (penjelasan) [Raynald]
 kb/contoh/               fakta CONTOH sementara untuk menguji aturan (bukan data final)
 load_contoh.pl           memuat KB + fakta contoh
 tests/cek_konsistensi.pl pemeriksaan konsistensi data
 tests/uji_aturan.pl      uji aturan R1-R4
+tests/uji_r5_r6.pl       uji aturan R5-R6
 ```
 
 ## Status aturan inferensi
@@ -64,8 +82,8 @@ tests/uji_aturan.pl      uji aturan R1-R4
 | R2 | Gap per skill wajib: terpenuhi, kurang, belum_lulus, tidak_diketahui | Selesai |
 | R3 | Kesiapan: siap, hampir (kurang 1-2), belum | Selesai |
 | R4 | Rekomendasi MK: menutup gap, prasyarat lulus, batas SKS; menolak disertai alasan | Selesai |
-| R5 | What-if peran lain | Belum |
-| R6 | Jejak penjelasan | Belum (alasan penolakan sudah terstruktur) |
+| R5 | What-if peran lain: ringkasan dan peringkat semua peran, peran paling cocok, perbandingan dua peran | Selesai |
+| R6 | Jejak penjelasan R1-R4: terstruktur (fakta, negasi, hasil, sub-penjelasan) dan kalimat | Selesai |
 
 Fakta skill, peran, dan pemetaan di `kb/contoh/` hanya contoh dari Tabel 8, 9, dan 13 proposal. Saat data final masuk ke
 `kb/skill.pl`, `kb/peran.pl`, dan `kb/mengajarkan.pl`, hapus `kb/contoh/` dan `load_contoh.pl` (atau pindahkan data contoh ke tes).
@@ -74,6 +92,7 @@ Fakta skill, peran, dan pemetaan di `kb/contoh/` hanya contoh dari Tabel 8, 9, d
 
 - Level skill: A dan AB = 3, B dan BC = 2, C = 1, D = 0, E tidak dihitung. Skala 1 sampai 3, level minimum wajib biasanya 2.
 - Prasyarat: minimal nilai D. Level ajar semua pasangan MK-skill = 3.
+- Peringkat peran (R5): skill wajib belum terpenuhi paling sedikit, lalu data belum tersedia paling sedikit, lalu skill preferensi terpenuhi paling banyak, lalu id peran. Skill preferensi tidak memengaruhi kesiapan.
 - Kesiapan menghitung skill wajib yang kurang, belum lulus, atau tidak diketahui. Siap (semua skill wajib terpenuhi), Hampir (kurang 1 sampai 2 skill wajib), Belum (lebih dari itu).
 - Batas SKS: Pasal 51 Peraturan Rektor ITS 33/2025; cadangan: satu angka tetap (20).
 - Komputasi Awan: prasyarat Sistem Operasi adalah ASUMSI kelompok (`prasyarat_asumsi/2`), belum dicek.
