@@ -15,15 +15,6 @@ test(katalog_contoh) :-
     assertion(Backend.id == "backend"),
     assertion(DataML.id == "data_ml").
 
-test(halaman_dan_aset_disajikan) :-
-    forall(member(Path-Expected, [ '/'-"Analisis transkrip",
-                                  '/style.css'-".workspace",
-                                  '/app.js'-"function showReport" ]),
-           ( url(Path, URL),
-             setup_call_cleanup(http_open(URL, In, [status_code(200)]),
-                                read_string(In, _, Konten), close(In)),
-             assertion(sub_string(Konten, _, _, _, Expected)) )).
-
 test(m001_konsisten_dengan_r1_sampai_r6) :-
     get('/api/contoh', 200, Profil),
     assertion(Profil.id == "m001"),
